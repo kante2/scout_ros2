@@ -1,17 +1,17 @@
 # scout_ros2
 
-Run a Scout, Scout Mini, or Scout Mini Omni from ROS 2 Humble over SocketCAN.
+Run a Scout, Scout Mini, or Scout Mini Omni from ROS 2 Jazzy over SocketCAN.
 The driver detects AGX V1 or V2 automatically. Choose the launch file that matches the chassis.
 
 ## 1. Build the driver
 
-This guide assumes ROS 2 Humble is installed and [ugv_sdk](https://github.com/agilexrobotics/ugv_sdk) is built in `~/ros2_ws`.
-If this checkout is already built, skip to step 2.
+This guide assumes ROS 2 Jazzy is installed and [ugv_sdk](https://github.com/agilexrobotics/ugv_sdk) is built for Jazzy in `~/ros2_ws`.
+If this checkout is already built for Jazzy, skip to step 2.
 
 ```bash
 sudo apt update
-sudo apt install can-utils ros-humble-teleop-twist-keyboard
-source /opt/ros/humble/setup.bash
+sudo apt install can-utils ros-jazzy-teleop-twist-keyboard
+source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 cd ~/scout_ros2
 colcon build --cmake-args -DBUILD_TESTING=OFF
