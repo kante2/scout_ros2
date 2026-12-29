@@ -2,6 +2,8 @@
 
 Run a Scout, Scout Mini, or Scout Mini Omni from ROS 2 Jazzy over SocketCAN.
 The driver detects AGX V1 or V2 automatically. Choose the launch file that matches the chassis.
+For the ROSE COM keyboard or waypoint navigation on a standard Scout, build the
+updated checkout, complete steps 2–3, then use [ROSE control](#rose-control).
 
 ## 1. Build the driver
 
@@ -96,7 +98,58 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p speed:=0.1 -p
 
 **Press `k` to stop.** Releasing a key does not send a stop command. Confirm the robot has stopped, then press Ctrl+C in the keyboard terminal followed by Ctrl+C in the driver terminal.
 
-## ROS 2 topics
+## ROSE control
+
+The dedicated launch starts **one** standard Scout driver and a velocity bridge.
+Stop the previous driver first. Keep the emergency stop accessible, clear the
+area and verify the chassis stops independently if the bridge or driver fails.
+Synchronize both computers' clocks. Use the same ROS domain in every terminal.
+The examples use the ROSE default of 1.
+
+On Scout, after building this checkout as in step 1, check for unexpected
+publishers on both command topics before launching.
+
+```bash
+source ~/scout_ros2/install/setup.bash
+export ROS_DOMAIN_ID=1
+ros2 topic info /cmd_vel --verbose
+ros2 topic info /scout/cmd_vel --verbose
+ros2 launch scout_base scout_rose.launch.py
+```
+
+The bridge accepts `geometry_msgs/msg/TwistStamped` on `/cmd_vel` with
+`frame_id=vehicle` and increasing timestamps. It forwards only `linear.x` and
+`angular.z` at 50 Hz as `geometry_msgs/msg/Twist` on `/scout/cmd_vel`.
+Only the CAN driver's subscription is remapped. The launch defaults are
+`port_name:=can0 max_speed:=0.10 max_yaw:=0.20 timeout:=0.25` (m/s, rad/s, s).
+
+On COM, check that the bridge appears as a subscriber before starting the keyboard.
+Use the Scout's current IP.
+
+```bash
+cd ~/ROSE-System/rose_navigation/autonomy_stack
+export ROS_DOMAIN_ID=1 SCOUT_IP=192.168.0.79
+./jetson/docker.sh scout-keyboard --check
+# After checking the subscriber, exit the monitor with Ctrl+C.
+./jetson/docker.sh scout-keyboard --drive
+```
+
+Confirm the Scout logs `Receiving /cmd_vel -> /scout/cmd_vel` while the keyboard
+is idle. Verify zero speed in `/odom` and check `/scout_status` as in step 5.
+Press **F** to arm, hold **W/S** to drive or **A/D** to turn.
+**Space** stops and disarms. Confirm the stop before quitting with **Q**.
+For waypoint control, quit the keyboard first and use
+`robot:=scout mode:=cmd_vel receiver:=false` on COM. Only the bridge should
+publish to `/scout/cmd_vel`. Direct publishers bypass its checks.
+
+The bridge sends zero if it detects missing or multiple input publishers,
+an invalid command, a timestamp over 0.10 s ahead, or a command age or
+reception gap reaching the timeout. A nonzero `std_msgs/msg/Int8` on `/stop`
+locks the bridge until it receives 0. At startup and after an interruption,
+the bridge requires a fresh zero command before it accepts motion.
+This software timeout only operates while the bridge is running.
+
+## ROS 2 topics (original launch files)
 
 | Topic | Message type | Purpose |
 | --- | --- | --- |

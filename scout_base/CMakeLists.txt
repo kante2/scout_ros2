@@ -63,10 +63,17 @@ ament_target_dependencies(scout_base_node rclcpp tf2 tf2_ros std_msgs nav_msgs s
 install(TARGETS scout_base_node
   DESTINATION lib/${PROJECT_NAME})
 
+install(PROGRAMS scripts/scout_cmd_vel_bridge.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME scout_cmd_vel_bridge)
+
 install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}/)
   
 if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(scout_bridge test/test_scout_bridge.py
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/scripts)
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
   # uncomment the line when a copyright and license is not present in all source files
