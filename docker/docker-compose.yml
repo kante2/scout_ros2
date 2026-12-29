@@ -1,0 +1,40 @@
+name: scout-ros2
+
+x-workspace: &workspace
+  image: scout-ros2:jazzy
+  init: true
+  working_dir: /home/scout/scout_ros2
+  environment:
+    HOME: /home/scout
+    ROS_DOMAIN_ID: "${ROS_DOMAIN_ID:-1}"
+    RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+  volumes:
+    # Share source edits while masking the host's native colcon outputs.
+    - ..:/home/scout/scout_ros2:rw
+    - jazzy-build:/home/scout/scout_ros2/build
+    - jazzy-install:/home/scout/scout_ros2/install
+    - jazzy-log:/home/scout/scout_ros2/log
+
+services:
+  scout:
+    <<: *workspace
+    build:
+      context: .
+      args:
+        SCOUT_UID: "${SCOUT_UID:-1000}"
+        SCOUT_GID: "${SCOUT_GID:-1000}"
+    container_name: scout-ros2
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: ["bash"]
+
+  offline:
+    <<: *workspace
+    profiles: [tools]
+    network_mode: none
+
+volumes:
+  jazzy-build:
+  jazzy-install:
+  jazzy-log:

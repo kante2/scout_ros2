@@ -5,6 +5,9 @@ The driver detects AGX V1 or V2 automatically. Choose the launch file that match
 For the ROSE COM keyboard or waypoint navigation on a standard Scout, build the
 updated checkout, complete steps 2–3, then use [ROSE control](#rose-control).
 
+For a Scout host running Humble, follow the [Jazzy Docker guide](docker/README.md).
+It includes the SDK and keeps the container's build outputs separate from the host workspace.
+
 ## 1. Build the driver
 
 This guide assumes ROS 2 Jazzy is installed and [ugv_sdk](https://github.com/agilexrobotics/ugv_sdk) is built for Jazzy in `~/ros2_ws`.
