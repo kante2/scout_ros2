@@ -4,17 +4,20 @@ import time
 from uuid import uuid4
 
 from geometry_msgs.msg import Twist, TwistStamped
+import pytest
 import rclpy
 from rclpy.time import Time
 from scout_cmd_vel_bridge import ScoutBridge
 from std_msgs.msg import Int8
 
 
-def test_scout_bridge():
+@pytest.mark.parametrize('yaw_limit', [0.20, 2.523], ids=['default', 'mini_agx_v2'])
+def test_scout_bridge(yaw_limit):
     prefix = '/bridge_test_' + uuid4().hex
+    params = [] if yaw_limit == 0.20 else ['-p', 'max_yaw:=2.523']
     rclpy.init(args=['--ros-args', '-r', '/cmd_vel:=' + prefix + '/in',
                      '-r', '/scout/cmd_vel:=' + prefix + '/out',
-                     '-r', '/stop:=' + prefix + '/stop'])
+                     '-r', '/stop:=' + prefix + '/stop', *params])
     node = ScoutBridge()
     assert node.output.topic_name == prefix + '/out'
     source = node.create_publisher(TwistStamped, prefix + '/in', 1)
@@ -47,7 +50,7 @@ def test_scout_bridge():
         enable()
         send(-0.3, 0.8)
         until(lambda: output and output[-1].linear.x == -0.10)
-        assert output[-1].angular.z == 0.20
+        assert output[-1].angular.z == min(0.8, yaw_limit)
         assert output[-1].linear.y == 0.0
 
     def stationary():
@@ -59,6 +62,11 @@ def test_scout_bridge():
         send(0.05)
         until(lambda: node.last_stamp > 0)
         stationary()
+        enable()
+        for sign in (-1., 1.):
+            send(z=sign * 2.618)
+            until(lambda: output and output[-1].angular.z == sign * yaw_limit)
+            assert output[-1].linear.x == 0.
         moving()
         stationary()  # No further input. The source still exists.
         assert node.status == 'Command timeout'

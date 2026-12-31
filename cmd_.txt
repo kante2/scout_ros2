@@ -6,6 +6,14 @@ source ~/ros2_ws/install/setup.bash
 colcon build --cmake-args -DBUILD_TESTING=OFF
 source install/setup.bash
 
-# 2.run
+# 2. Native launch. Keep the default 0.20 rad/s for other chassis.
 export ROS_DOMAIN_ID=1
-ros2 launch scout_base scout_rose.launch.py
+# Scout Mini AGX_V2 only. Clear the area and check the emergency stop before launch.
+ros2 launch scout_base scout_rose.launch.py max_yaw:=2.523
+
+# Docker alternative on the Scout Mini AGX_V2 host. Run only one bridge.
+# cd ~/scout_ros2
+# export ROS_DOMAIN_ID=1
+# ./docker/run.sh launch max_yaw:=2.523
+# In a second terminal on the Scout, verify the effective limit.
+# ./docker/run.sh shell -c 'ros2 param get /scout_cmd_vel_bridge max_yaw'
