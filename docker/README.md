@@ -66,15 +66,14 @@ This starts `scout_rose.launch.py` with the standard Scout driver and the
 Use Ctrl+C in the launch terminal to shut them down.
 
 For the differential-drive **Scout Mini with AGX_V2** in the ROSE setup,
-the bridge defaults to 0.20 rad/s. To pass planner turns up to the Mini's
-[0x111 command limit, Table 3.4](https://new.agilex.ai/raw/upload/20230718/SCOUT%20MINI%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C20230718_74957.pdf#page=12),
-use the following launch line in place of the one above. The linear limit stays
-at 0.10 m/s. Verify the model and protocol before using this higher limit.
+use the following launch line in place of the one above. It raises the bridge
+limits from 0.10 to 0.12 m/s in either direction and from 0.20 to 0.22 rad/s
+for turns. COM keyboard commands remain at 0.10 m/s and 0.20 rad/s.
 
 ```bash
-./docker/run.sh launch max_yaw:=2.523
+./docker/run.sh launch port_name:=can0 max_speed:=0.12 max_yaw:=0.22
 # From a second terminal on the Scout
-./docker/run.sh shell -c 'ros2 param get /scout_cmd_vel_bridge max_yaw'
+./docker/run.sh shell -c 'ros2 param get /scout_cmd_vel_bridge max_speed && ros2 param get /scout_cmd_vel_bridge max_yaw'
 ```
 
 In a second terminal, `./docker/run.sh shell` opens another shell in the
