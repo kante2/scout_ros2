@@ -1,27 +1,24 @@
-# 1.build
+# 1. Native build after code changes. ros2_ws loads the ROS version used by ugv_sdk.
 cd ~/scout_ros2
-source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 
 colcon build --cmake-args -DBUILD_TESTING=OFF
 source install/setup.bash
 
-# 2. Native launch for the ROSE Scout Mini AGX_V2.
-export ROS_DOMAIN_ID=1
-# Stop COM navigation and teleop. Check the emergency stop and stop the old bridge first.
-ros2 launch scout_base scout_rose.launch.py port_name:=can0 max_speed:=0.12 max_yaw:=0.22
+# 2. Bring up can0 on the Scout host if down (500 kbit/s).
+sudo ip link set can0 up type can bitrate 500000
 
-# Docker alternative on the Scout Mini AGX_V2 host. Run only one bridge.
-# cd ~/scout_ros2
-# export ROS_DOMAIN_ID=1
-# ./docker/run.sh launch port_name:=can0 max_speed:=0.12 max_yaw:=0.22
+# 3. Run on the ROSE Scout Mini AGX_V2. Use domain 1 on COM too.
+# Stop COM navigation and teleop. Check the emergency stop and stop the old bridge first.
+cd ~/scout_ros2
+export ROS_DOMAIN_ID=1 ROS_LOCALHOST_ONLY=0
+
+# Docker launch. Run only one bridge.
+./docker/run.sh launch port_name:=can0 max_speed:=0.12 max_yaw:=0.22
+
 # In a second terminal on the Scout, verify both limits.
 # ./docker/run.sh shell -c 'ros2 param get /scout_cmd_vel_bridge max_speed && ros2 param get /scout_cmd_vel_bridge max_yaw'
 
-
-# =============================
-
-cd ~/scout_ros2
-export ROS_DOMAIN_ID=1
-
-./docker/run.sh launch port_name:=can0 max_speed:=0.12 max_yaw:=0.22
+# Native alternative to the Docker launch above.
+# source install/setup.bash
+# ros2 launch scout_base scout_rose.launch.py port_name:=can0 max_speed:=0.12 max_yaw:=0.22
